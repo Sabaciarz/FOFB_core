@@ -45,11 +45,11 @@ namespace FOFB_core
         {
             int max_lines=0;
             
-            anomalies_list anomalyList = anomalies_list.GetAnomalies();
+            netrules_list netruleList = netrules_list.GetNetrules();
 
-            foreach (var anomaly in anomalyList.Rules)
+            foreach (var netrule in netruleList.Rules)
             {
-                if (anomaly.Within > max_lines) max_lines = anomaly.Within;
+                if (netrule.Within > max_lines) max_lines = netrule.Within;
             }
 
             MLMonitorQ_delay = new ConcurrentCircularBuffer(max_lines);

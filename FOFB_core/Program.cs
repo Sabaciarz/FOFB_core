@@ -53,13 +53,13 @@ namespace FOFB_core
             {
                 DisableWCM();
             }
-            // Create default anomalies configuration if missing
-            string anomaliesFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "anomalies.json");
+            // Create default netrules configuration if missing
+            string netrulesFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "netrules.json");
 
-            if (!File.Exists(anomaliesFilePath))
+            if (!File.Exists(netrulesFilePath))
             {
-                var config = new anomalies_list();
-                config.Rules.Add(new AnomalyRowModel
+                var config = new netrules_list();
+                config.Rules.Add(new NetruleRowModel
                 {
                     Id = 1,
                     Type = 1,
@@ -67,7 +67,7 @@ namespace FOFB_core
                     Within = 20
                 });
 
-                File.WriteAllText(anomaliesFilePath,
+                File.WriteAllText(netrulesFilePath,
                     JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
             }
             Application.Run(new FOFB());

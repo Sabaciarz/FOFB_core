@@ -10,24 +10,24 @@ using System.Threading.Tasks;
 namespace FOFB_core
 {
 
-    public class anomalies_list
+    public class netrules_list
     {
-        private readonly static string anomaliesFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "anomalies.json");
+        private readonly static string netrulesFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "netrules.json");
 
 
         [JsonPropertyName("rules")]
-        public BindingList<AnomalyRowModel> Rules { get; set; } = new BindingList<AnomalyRowModel>();
+        public BindingList<NetruleRowModel> Rules { get; set; } = new BindingList<NetruleRowModel>();
 
-        // Downloading list of anomalies set by user
-        public static anomalies_list GetAnomalies()
+        // Downloading list of netrules set by user
+        public static netrules_list GetNetrules()
         {
-            anomalies_list anomalies = null;
-            if (File.Exists(anomaliesFilePath))
+            netrules_list netrules = null;
+            if (File.Exists(netrulesFilePath))
             {
                 try
                 {
-                    string jsonString = File.ReadAllText(anomaliesFilePath);
-                    anomalies = JsonSerializer.Deserialize<anomalies_list>(jsonString) ?? new anomalies_list();
+                    string jsonString = File.ReadAllText(netrulesFilePath);
+                    netrules = JsonSerializer.Deserialize<netrules_list>(jsonString) ?? new netrules_list();
                 }
                 catch (Exception ex)
                 {
@@ -36,11 +36,11 @@ namespace FOFB_core
                     NetworkManager.Stop();
                 }
             }
-            return anomalies;
+            return netrules;
         }
     }
 
-    public class AnomalyRowModel
+    public class NetruleRowModel
     {
         [JsonPropertyName("id")]
         public int Id { get; set; }

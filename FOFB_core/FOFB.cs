@@ -10,7 +10,7 @@ namespace FOFB_core
     public partial class FOFB : Form
     {
         private uc_config pageConfig = new uc_config();
-        private uc_anomalies pageAnomalies = new uc_anomalies();
+        private uc_netrules pageNetrules = new uc_netrules();
         private uc_logs pageLogs = new uc_logs();
         private uc_graphs pageGraphs = new uc_graphs();
         //private uc_settings pageSettings = new uc_settings();
@@ -34,7 +34,7 @@ namespace FOFB_core
                 // ICONS
                 string appFolder = AppDomain.CurrentDomain.BaseDirectory;
                 string iconFolder = Path.Combine(appFolder, "icons");
-                buttonNavAnomalies.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonAnomalies.png"));
+                buttonNavNetrules.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonNetrules.png"));
                 buttonNavConfig.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonConfig.png"));
                 //buttonNavSettings.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonSettings.png"));
                 buttonNavGraphs.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonGraphs.png"));
@@ -54,10 +54,10 @@ namespace FOFB_core
                 ShowPage(pageConfig, buttonNavConfig);
                 labelCurrentPage.Text = "Config";
             };
-            buttonNavAnomalies.Click += (s, ev) =>
+            buttonNavNetrules.Click += (s, ev) =>
             {
-                ShowPage(pageAnomalies, buttonNavAnomalies);
-                labelCurrentPage.Text = "Anomalies";
+                ShowPage(pageNetrules, buttonNavNetrules);
+                labelCurrentPage.Text = "Netrules";
             };
             buttonNavLogs.Click += (s, ev) =>
             {
@@ -114,9 +114,9 @@ namespace FOFB_core
             {
                 buttonMain.BackColor = Color.LimeGreen;
                 buttonMain.Text = "START SYSTEM";
-                buttonNavAnomalies.Enabled = true;
+                buttonNavNetrules.Enabled = true;
                 buttonNavConfig.Enabled = true;
-                buttonNavAnomalies.BackColor = inactiveColor;
+                buttonNavNetrules.BackColor = inactiveColor;
                 buttonNavConfig.BackColor = inactiveColor;
                 labelActive.Text = "Active link:\n-";
             }
@@ -124,9 +124,9 @@ namespace FOFB_core
             {
                 buttonMain.BackColor = Color.Red;
                 buttonMain.Text = "STOP SYSTEM";
-                buttonNavAnomalies.Enabled = false;
+                buttonNavNetrules.Enabled = false;
                 buttonNavConfig.Enabled = false;
-                buttonNavAnomalies.BackColor = blockedColor;
+                buttonNavNetrules.BackColor = blockedColor;
                 buttonNavConfig.BackColor = blockedColor;
             }
             if (freshStart)
@@ -195,16 +195,16 @@ namespace FOFB_core
             if (NetworkManager.State.running == true)
             {
                 buttonNavConfig.BackColor = blockedColor;
-                buttonNavAnomalies.BackColor = blockedColor;
+                buttonNavNetrules.BackColor = blockedColor;
                 buttonNavConfig.Enabled = false;
-                buttonNavAnomalies.Enabled = false;
+                buttonNavNetrules.Enabled = false;
             }
             else if (NetworkManager.State.running == false)
             {
                 buttonNavConfig.BackColor = inactiveColor;
-                buttonNavAnomalies.BackColor = inactiveColor;
+                buttonNavNetrules.BackColor = inactiveColor;
                 buttonNavConfig.Enabled = true;
-                buttonNavAnomalies.Enabled = true;
+                buttonNavNetrules.Enabled = true;
             }
             clickedButton.BackColor = activeColor;
         }
@@ -227,9 +227,9 @@ namespace FOFB_core
             {
                 buttonMain.BackColor = Color.LimeGreen;
                 buttonMain.Text = "START APP";
-                buttonNavAnomalies.Enabled = true;
+                buttonNavNetrules.Enabled = true;
                 buttonNavConfig.Enabled = true;
-                buttonNavAnomalies.BackColor = inactiveColor;
+                buttonNavNetrules.BackColor = inactiveColor;
                 buttonNavConfig.BackColor = inactiveColor;
                 NetworkManager.Stop();
             }
@@ -281,7 +281,7 @@ namespace FOFB_core
         private void InitializeComponent()
         {
             panelNavigation = new Panel();
-            buttonNavAnomalies = new Button();
+            buttonNavNetrules = new Button();
             buttonNavGraphs = new Button();
             buttonNavLogs = new Button();
             //buttonNavSettings = new Button();
@@ -305,7 +305,7 @@ namespace FOFB_core
             // panelNavigation
             // 
             panelNavigation.BackColor = Color.FromArgb(42, 42, 42);
-            panelNavigation.Controls.Add(buttonNavAnomalies);
+            panelNavigation.Controls.Add(buttonNavNetrules);
             panelNavigation.Controls.Add(buttonNavGraphs);
             panelNavigation.Controls.Add(buttonNavLogs);
             //panelNavigation.Controls.Add(buttonNavSettings);
@@ -316,13 +316,13 @@ namespace FOFB_core
             panelNavigation.Size = new Size(100, 625);
             panelNavigation.TabIndex = 0;
             // 
-            // buttonNavAnomalies
+            // buttonNavNetrules
             // 
-            buttonNavAnomalies.Location = new Point(0, 200);
-            buttonNavAnomalies.Name = "buttonNavAnomalies";
-            buttonNavAnomalies.Size = new Size(100, 100);
-            buttonNavAnomalies.TabIndex = 2;
-            buttonNavAnomalies.UseVisualStyleBackColor = true;
+            buttonNavNetrules.Location = new Point(0, 200);
+            buttonNavNetrules.Name = "buttonNavNetrules";
+            buttonNavNetrules.Size = new Size(100, 100);
+            buttonNavNetrules.TabIndex = 2;
+            buttonNavNetrules.UseVisualStyleBackColor = true;
             // 
             // buttonNavGraphs
             // 
@@ -509,7 +509,7 @@ namespace FOFB_core
         //private Button buttonNavSettings;
         private Button buttonNavLogs;
         private Button buttonNavGraphs;
-        private Button buttonNavAnomalies;
+        private Button buttonNavNetrules;
         private Button buttonNavConfig;
         private Panel panelHeader;
         private Button buttonClose;

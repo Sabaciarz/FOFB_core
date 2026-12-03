@@ -11,9 +11,9 @@ using static System.Windows.Forms.LinkLabel;
 
 namespace FOFB_core
 {
-    public class AnomaliesHandler
+    public class NetrulesHandler
     {
-        private List<AnomalyRowModel> Anomalies { get; set; } = new List<AnomalyRowModel>();
+        private List<NetruleRowModel> Netrules { get; set; } = new List<NetruleRowModel>();
         private CancellationTokenSource cts;
         private bool BackupUp = true;
 
@@ -23,8 +23,8 @@ namespace FOFB_core
         {
             
             OverseerStop();
-            anomalies_list anomalyList = anomalies_list.GetAnomalies();
-            if (anomalyList == null)
+            netrules_list netruleList = netrules_list.GetNetrules();
+            if (netruleList == null)
             {
                 OverseerStop();
                 LogsHandler.Write("ERROR: OVERSEER - No netrules to watch");
@@ -34,11 +34,11 @@ namespace FOFB_core
 
             LogsHandler.Write("OVERSEER - Netrule overseer started");
 
-            // Each anomaly gets it's own task
-            foreach (var anomaly in anomalyList.Rules)
+            // Each netrule gets it's own task
+            foreach (var netrule in netruleList.Rules)
             {
-                Task.Run(() => SingleAnomalyWatcher(anomaly, cts.Token));
-                LogsHandler.Write($"OVERSEER - Started watcher for netrule {anomaly.Id}");
+                Task.Run(() => SingleNetruleWatcher(netrule, cts.Token));
+                LogsHandler.Write($"OVERSEER - Started watcher for netrule {netrule.Id}");
             }
             if (!(AppConfig.currentConfig.MlType == true && AppConfig.currentConfig.BlType == true)){
                 Task.Run(() => BackupWatcher(cts.Token));
@@ -97,7 +97,7 @@ namespace FOFB_core
             }
         }
 
-        private async Task SingleAnomalyWatcher(AnomalyRowModel anomaly, CancellationToken token)
+        private async Task SingleNetruleWatcher(NetruleRowModel netrule, CancellationToken token)
         {
             int timeout = AppConfig.currentConfig.Timeout;
             int tempBlock = 0;
@@ -114,31 +114,30 @@ namespace FOFB_core
                         continue;
                     }
                     // Calculating the data gathered
-                    double score = Calculate(anomaly.Within, anomaly.Type);
+                    double score = Calculate(netrule.Within, netrule.Type);
                     // 21372137 is a flag that not enough data has been gathered (packets received < within)
-                    bool anomalyDetected = false;
+                    bool violationDetected = false;
                     if (score == 12864705)
                     {
                         continue;
                     }
-                    if (anomaly.Type == 1)
+                    if (netrule.Type == 1)
                     {
-                        if (score > anomaly.Value) anomalyDetected = true;
-                    }else if (anomaly.Type == 2)
+                        if (score > netrule.Value) violationDetected = true;
+                    }else if (netrule.Type == 2)
                     {
-                        if (score < anomaly.Value) anomalyDetected = true;
+                        if (score < netrule.Value) violationDetected = true;
                     }
-                    // Checking to see if anomaly happened on recent ping response
-                    if (anomalyDetected)
+                    if (violationDetected)
                     {
                         if (tempBlock == 0)
                         {
-                            // Anomaly detected
-                            LogsHandler.Write($"OVERSEER - Netrule violation found on main link - ID{anomaly.Id}");
+                            // violation detected
+                            LogsHandler.Write($"OVERSEER - Netrule violation found on main link - ID{netrule.Id}");
 
                             if (BackupUp)
                             {
-                                tempBlock += anomaly.Within * 2;
+                                tempBlock += netrule.Within * 2;
                                 if (timeout > 0 && tempBlock > 0)
                                 {
                                     int incrementInCycles = (int)((AppConfig.currentConfig.ClockIncrementTime * 1000.0) / timeout);
@@ -166,7 +165,7 @@ namespace FOFB_core
                             }
                             else
                             {
-                                LogsHandler.Write($"ERROR: OVERSEER - Cannot react to netrule violation ID{anomaly.Id} due to backup link being offline");
+                                LogsHandler.Write($"ERROR: OVERSEER - Cannot react to netrule violation ID{netrule.Id} due to backup link being offline");
 
                             }
 

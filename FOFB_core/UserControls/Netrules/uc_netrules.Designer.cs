@@ -1,6 +1,6 @@
 ﻿namespace FOFB_core
 {
-    partial class uc_anomalies
+    partial class uc_netrules
     {
         /// <summary> 
         /// Wymagana zmienna projektanta.
@@ -37,12 +37,12 @@
             labelValue = new Label();
             labelType = new Label();
             buttonDelete = new Button();
-            DGVAnomalies = new DataGridView();
+            DGVNetrules = new DataGridView();
             panel2 = new Panel();
             buttonSave = new Button();
             buttonAdd = new Button();
             panel1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)DGVAnomalies).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)DGVNetrules).BeginInit();
             SuspendLayout();
             // 
             // panel1
@@ -55,7 +55,7 @@
             panel1.Controls.Add(labelValue);
             panel1.Controls.Add(labelType);
             panel1.Controls.Add(buttonDelete);
-            panel1.Controls.Add(DGVAnomalies);
+            panel1.Controls.Add(DGVNetrules);
             panel1.Location = new Point(0, 0);
             panel1.Name = "panel1";
             panel1.Size = new Size(900, 536);
@@ -141,15 +141,15 @@
             buttonDelete.UseVisualStyleBackColor = true;
             buttonDelete.Click += ButtonDelete_Click;
             // 
-            // DGVAnomalies
+            // DGVNetrules
             // 
-            DGVAnomalies.AllowUserToAddRows = false;
-            DGVAnomalies.AllowUserToDeleteRows = false;
-            DGVAnomalies.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            DGVAnomalies.Location = new Point(54, 134);
-            DGVAnomalies.Name = "DGVAnomalies";
-            DGVAnomalies.Size = new Size(800, 350);
-            DGVAnomalies.TabIndex = 0;
+            DGVNetrules.AllowUserToAddRows = false;
+            DGVNetrules.AllowUserToDeleteRows = false;
+            DGVNetrules.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            DGVNetrules.Location = new Point(54, 134);
+            DGVNetrules.Name = "DGVNetrules";
+            DGVNetrules.Size = new Size(800, 350);
+            DGVNetrules.TabIndex = 0;
             // 
             // panel2
             // 
@@ -174,11 +174,11 @@
             buttonAdd.Name = "buttonAdd";
             buttonAdd.Size = new Size(107, 23);
             buttonAdd.TabIndex = 15;
-            buttonAdd.Text = "Add anomaly";
+            buttonAdd.Text = "Add Netrule";
             buttonAdd.UseVisualStyleBackColor = true;
             buttonAdd.Click += ButtonAdd_Click;
             // 
-            // uc_anomalies
+            // uc_netrules
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -187,11 +187,11 @@
             Controls.Add(buttonSave);
             Controls.Add(panel2);
             Controls.Add(panel1);
-            Name = "uc_anomalies";
+            Name = "uc_netrules";
             Size = new Size(900, 625);
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)DGVAnomalies).EndInit();
+            ((System.ComponentModel.ISupportInitialize)DGVNetrules).EndInit();
             ResumeLayout(false);
         }
 
@@ -199,7 +199,7 @@
 
         private Panel panel1;
         private Panel panel2;
-        private DataGridView DGVAnomalies;
+        private DataGridView DGVNetrules;
         private Button buttonSave;
         private Button buttonAdd;
         private Label labelValue;

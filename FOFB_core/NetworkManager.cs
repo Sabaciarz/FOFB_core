@@ -11,7 +11,7 @@ namespace FOFB_core
 {
     public static class NetworkManager
     {
-        private static AnomaliesHandler Handler = new AnomaliesHandler();
+        private static NetrulesHandler Handler = new NetrulesHandler();
         public static MonitorSupervisor Supervisor = new MonitorSupervisor();
         public static class State
         {

@@ -8,18 +8,15 @@ public static class Clock
     private static readonly object _lock = new object();
     private static int remainingSeconds, blockedSeconds, testSeconds, testNumber;
     private static bool isRunning, isBlocked, isTesting;
-    private static int defaultTime = AppConfig.currentConfig.ClockStartTime;
-    private static int incrementTime = AppConfig.currentConfig.ClockIncrementTime;
-    private static int maxSeconds = AppConfig.currentConfig.ClockMaxTime;
 
     private static void ClockStart()
     {
         if (isRunning) return;
-        remainingSeconds = defaultTime;
+        remainingSeconds = AppConfig.currentConfig.ClockStartTime;
         if (isTesting)
         {
             remainingSeconds *= 3*testNumber;
-            if (remainingSeconds > maxSeconds) remainingSeconds = maxSeconds;
+            if (remainingSeconds > AppConfig.currentConfig.ClockMaxTime) remainingSeconds = AppConfig.currentConfig.ClockMaxTime;
             isTesting = false;
         }
         isRunning = true;
@@ -33,9 +30,9 @@ public static class Clock
         { 
             if (isRunning) {
                 if (isBlocked) return;
-                remainingSeconds += incrementTime;
-                if (remainingSeconds > maxSeconds) remainingSeconds = maxSeconds;
-                LogsHandler.Write($"FAILBACK - Added time: {incrementTime} seconds");
+                remainingSeconds += AppConfig.currentConfig.ClockIncrementTime;
+                if (remainingSeconds > AppConfig.currentConfig.ClockMaxTime) remainingSeconds = AppConfig.currentConfig.ClockMaxTime;
+                LogsHandler.Write($"FAILBACK - Added time: {AppConfig.currentConfig.ClockIncrementTime} seconds");
                 }
             else
             {
@@ -115,7 +112,7 @@ public static class Clock
         if (config.MlType == true && config.BlType == true) //if both links are wifi
         {
 
-            testSeconds = defaultTime*3;
+            testSeconds = AppConfig.currentConfig.ClockStartTime * 3;
             Task.Run(TestPeriod);
             SocketServer.MLMonitorQ_delay.Clear();
             SocketServer.MLMonitorQ_connection.Clear();

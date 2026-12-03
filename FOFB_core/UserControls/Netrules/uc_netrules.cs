@@ -11,49 +11,49 @@ namespace FOFB_core
 {
 
 
-    public partial class uc_anomalies : UserControl
+    public partial class uc_netrules : UserControl
     {
-        private readonly string anomaliesFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "anomalies.json");
-        private anomalies_list configContainer = new anomalies_list();
+        private readonly string netrulesFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "netrules.json");
+        private netrules_list configContainer = new netrules_list();
         private bool isBinding = false; // Flaga blokująca pętlę zdarzeń przy zmianie wiersza
 
-        public uc_anomalies()
+        public uc_netrules()
         {
             InitializeComponent();
             SetupDataGridView();
             RegisterEvents();
 
-            this.Load += UcAnomalies_Load;
+            this.Load += UcNetrules_Load;
         }
 
         private void SetupDataGridView()
         {
-            DGVAnomalies.AutoGenerateColumns = false;
-            DGVAnomalies.Columns.Clear();
+            DGVNetrules.AutoGenerateColumns = false;
+            DGVNetrules.Columns.Clear();
 
             //Printing columns
-            DGVAnomalies.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Id", HeaderText = "ID", Width = 30, ReadOnly = true });
-            DGVAnomalies.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Type", HeaderText = "Anomaly Type", Width = 150, ReadOnly = true });
-            DGVAnomalies.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Value", HeaderText = "Trigger Value", Width = 110, ReadOnly = true });
-            DGVAnomalies.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Within", HeaderText = "Packets Analyzed", Width = 130, ReadOnly = true });
-            DGVAnomalies.CellFormatting += DGVAnomalies_CellFormatting;
+            DGVNetrules.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Id", HeaderText = "ID", Width = 30, ReadOnly = true });
+            DGVNetrules.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Type", HeaderText = "Netrule Type", Width = 150, ReadOnly = true });
+            DGVNetrules.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Value", HeaderText = "Trigger Value", Width = 110, ReadOnly = true });
+            DGVNetrules.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Within", HeaderText = "Packets Analyzed", Width = 130, ReadOnly = true });
+            DGVNetrules.CellFormatting += DGVNetrules_CellFormatting;
 
         }
-        private void DGVAnomalies_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void DGVNetrules_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             // Formatting radio to bool type of the cell
-            if (DGVAnomalies.Columns[e.ColumnIndex].DataPropertyName == "Type" && e.Value != null)
+            if (DGVNetrules.Columns[e.ColumnIndex].DataPropertyName == "Type" && e.Value != null)
             {
                 
 
-                if (e.Value is int anomalyType)
+                if (e.Value is int netruleType)
                 {
                     // Changing int type to string
-                    if (anomalyType == 1)
+                    if (netruleType == 1)
                     {
                         e.Value = "Delay";
                     }
-                    else if (anomalyType == 2)
+                    else if (netruleType == 2)
                     {
                         e.Value = "Connection";
                     }
@@ -69,7 +69,7 @@ namespace FOFB_core
 
         private void RegisterEvents()
         {
-            // Switching labels for different types of anomalies
+            // Switching labels for different types of netrules
             radioDelay.CheckedChanged += (s, e) =>
             {
                 if (radioDelay.Checked)
@@ -87,30 +87,30 @@ namespace FOFB_core
             };
 
             
-            DGVAnomalies.SelectionChanged += DgvAnomalies_SelectionChanged;
+            DGVNetrules.SelectionChanged += DGVNetrules_SelectionChanged;
 
             // Automatic changes
             value.TextChanged += UpdateCurrentRow;
             within.TextChanged += UpdateCurrentRow;
         }
 
-        private void UcAnomalies_Load(object sender, EventArgs e)
+        private void UcNetrules_Load(object sender, EventArgs e)
         {
-            if (File.Exists(anomaliesFilePath))
+            if (File.Exists(netrulesFilePath))
             {
                 try
                 {
-                    string jsonString = File.ReadAllText(anomaliesFilePath);
-                    configContainer = JsonSerializer.Deserialize<anomalies_list>(jsonString) ?? new anomalies_list();
+                    string jsonString = File.ReadAllText(netrulesFilePath);
+                    configContainer = JsonSerializer.Deserialize<netrules_list>(jsonString) ?? new netrules_list();
                 }
-                catch { configContainer = new anomalies_list(); }
+                catch { configContainer = new netrules_list(); }
             }
             else
             {
-                configContainer.Rules.Add(new AnomalyRowModel { Id = 1, Type = 1, Value = 100, Within = 20 });
+                configContainer.Rules.Add(new NetruleRowModel { Id = 1, Type = 1, Value = 100, Within = 20 });
             }
 
-            DGVAnomalies.DataSource = configContainer.Rules;
+            DGVNetrules.DataSource = configContainer.Rules;
         }
 
         // Adding new rule
@@ -129,7 +129,7 @@ namespace FOFB_core
                 type = 2;
             }
 
-                var newRow = new AnomalyRowModel
+                var newRow = new NetruleRowModel
                 {
                     Id = nextId,
                     Type = type,
@@ -139,28 +139,25 @@ namespace FOFB_core
 
             configContainer.Rules.Add(newRow);
 
-            // Select new
-            //DGVAnomalies.ClearSelection();
-            //DGVAnomalies.Rows[DGVAnomalies.Rows.Count - 1].Selected = true;
         }
 
-        // Removing anomalies
+        // Removing netrules
         private void ButtonDelete_Click(object sender, EventArgs e)
         {
-            if (DGVAnomalies.CurrentRow != null && DGVAnomalies.CurrentRow.Index >= 0)
+            if (DGVNetrules.CurrentRow != null && DGVNetrules.CurrentRow.Index >= 0)
             {
-                configContainer.Rules.RemoveAt(DGVAnomalies.CurrentRow.Index);
+                configContainer.Rules.RemoveAt(DGVNetrules.CurrentRow.Index);
                 ClearForm();
             }
         }
 
-        // Updating form using data from clicked anomaly
-        private void DgvAnomalies_SelectionChanged(object sender, EventArgs e)
+        // Updating form using data from clicked netrule
+        private void DGVNetrules_SelectionChanged(object sender, EventArgs e)
         {
-            if (DGVAnomalies.CurrentRow == null || DGVAnomalies.CurrentRow.Index < 0) return;
+            if (DGVNetrules.CurrentRow == null || DGVNetrules.CurrentRow.Index < 0) return;
 
             isBinding = true;
-            var selectedRow = (AnomalyRowModel)DGVAnomalies.CurrentRow.DataBoundItem;
+            var selectedRow = (NetruleRowModel)DGVNetrules.CurrentRow.DataBoundItem;
 
             within.Text = selectedRow.Within.ToString();
 
@@ -182,9 +179,9 @@ namespace FOFB_core
         // Updating rows
         private void UpdateCurrentRow(object sender, EventArgs e)
         {
-            if (isBinding || DGVAnomalies.CurrentRow == null) return;
+            if (isBinding || DGVNetrules.CurrentRow == null) return;
 
-            var currentRow = (AnomalyRowModel)DGVAnomalies.CurrentRow.DataBoundItem;
+            var currentRow = (NetruleRowModel)DGVNetrules.CurrentRow.DataBoundItem;
 
 
             if (currentRow.Type == 1)
@@ -201,7 +198,7 @@ namespace FOFB_core
             if (int.TryParse(within.Text, out int packets))
                 currentRow.Within = packets;
 
-            DGVAnomalies.Refresh(); // Refreshing
+            DGVNetrules.Refresh(); // Refreshing
         }
 
         private void ClearForm()
@@ -219,12 +216,12 @@ namespace FOFB_core
             {
                 var options = new JsonSerializerOptions { WriteIndented = true };
                 string jsonString = JsonSerializer.Serialize(configContainer, options);
-                File.WriteAllText(anomaliesFilePath, jsonString);
-                MessageBox.Show("All anomaly rules have been saved", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                File.WriteAllText(netrulesFilePath, jsonString);
+                MessageBox.Show("All Netrules rules have been saved", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { MessageBox.Show($"ERROR: {ex.Message}"); }
 
-            LogsHandler.Write("Anomalies list updated.");
+            LogsHandler.Write("Netrules list updated.");
         }
 
     }
