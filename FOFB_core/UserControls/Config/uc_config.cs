@@ -27,20 +27,24 @@ namespace FOFB_core
         private void RegisterEvents()
         {
 
-            radioMLPhysical.CheckedChanged += (s, e) => {
+            radioMLPhysical.CheckedChanged += (s, e) =>
+            {
                 if (radioMLPhysical.Checked) { ssid1.Enabled = false; ssid1.Text = ""; linkname1.Text = ""; }
             };
-            radioMLWifi.CheckedChanged += (s, e) => {
+            radioMLWifi.CheckedChanged += (s, e) =>
+            {
                 if (radioMLWifi.Checked) { ssid1.Enabled = true; linkname1.Text = "Wi-Fi"; }
             };
-            radioBLPhysical.CheckedChanged += (s, e) => {
+            radioBLPhysical.CheckedChanged += (s, e) =>
+            {
                 if (radioBLPhysical.Checked) { ssid2.Enabled = false; ssid2.Text = ""; linkname2.Text = ""; }
             };
-            radioBLWifi.CheckedChanged += (s, e) => {
+            radioBLWifi.CheckedChanged += (s, e) =>
+            {
                 if (radioBLWifi.Checked) { ssid2.Enabled = true; linkname2.Text = "Wi-Fi"; }
             };
 
-            
+
         }
 
 
@@ -66,6 +70,15 @@ namespace FOFB_core
 
             //Pinging
             timeout.Text = currentConfig.Timeout.ToString();
+
+
+            //Clock
+            defaultTime.Text = currentConfig.ClockStartTime.ToString();
+            incrementTime.Text = currentConfig.ClockIncrementTime.ToString();
+            maxTime.Text = currentConfig.ClockMaxTime.ToString();
+            blockTime.Text = currentConfig.ClockGlobalBlockTime.ToString();
+
+
 
             //Mode
 
@@ -99,6 +112,24 @@ namespace FOFB_core
         {
             AppConfig currentConfig = AppConfig.currentConfig;
 
+            if (int.TryParse(timeout.Text, out int parsedTimeout) &&
+                int.TryParse(defaultTime.Text, out int parsedStartTime) &&
+                int.TryParse(incrementTime.Text, out int parsedIncrementTime) &&
+                int.TryParse(maxTime.Text, out int parsedMaxTime) &&
+                int.TryParse(blockTime.Text, out int parsedBlockTime))
+            {
+                currentConfig.Timeout = parsedTimeout;
+                currentConfig.ClockStartTime = parsedStartTime;
+                currentConfig.ClockIncrementTime = parsedIncrementTime;
+                currentConfig.ClockMaxTime = parsedMaxTime;
+                currentConfig.ClockGlobalBlockTime = parsedBlockTime;
+            }
+            else
+            {
+                MessageBox.Show("Invalid values for timeout or failback", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             currentConfig.PingIp1 = ip1.Text;
             currentConfig.PingIp2 = ip2.Text;
             currentConfig.PingIp3 = ip3.Text;
@@ -111,15 +142,9 @@ namespace FOFB_core
             currentConfig.BlName = linkname2.Text;
             currentConfig.BlSsid = ssid2.Text;
 
-            if (int.TryParse(timeout.Text, out int parsedTimeout))
-            {
-                currentConfig.Timeout = parsedTimeout;
-            }
-            else
-            {
-                MessageBox.Show("Timeout must be a valid number!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+
+
+
 
             if (radioModeMonitor.Checked)
             {
@@ -159,11 +184,13 @@ namespace FOFB_core
             if (AppConfig.activeLink == 1)
             {
                 active = "Main";
-            } else if (AppConfig.activeLink == 2) {
+            }
+            else if (AppConfig.activeLink == 2)
+            {
                 active = "Backup";
             }
 
-                MessageBox.Show($"Switched active link. Currently active: {active}", "TEST", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"Switched active link. Currently active: {active}", "TEST", MessageBoxButtons.OK, MessageBoxIcon.Information);
             LogsHandler.Write($"CONFIG - Test. Switched to: {active}");
         }
 

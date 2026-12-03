@@ -64,10 +64,21 @@
             labelMode = new Label();
             timeout = new TextBox();
             bigLabelTimeout = new Label();
+            groupBox5 = new GroupBox();
+            bigLabelClock = new Label();
+            labelDefaultTime = new Label();
+            labelIncrementTime = new Label();
+            labelMaxTime = new Label();
+            labelGlobalBlockTime = new Label();
+            defaultTime = new TextBox();
+            incrementTime = new TextBox();
+            maxTime = new TextBox();
+            blockTime = new TextBox();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
             groupBox3.SuspendLayout();
             groupBox4.SuspendLayout();
+            groupBox5.SuspendLayout();
             SuspendLayout();
             // 
             // bigLabelDestinations
@@ -83,7 +94,7 @@
             // 
             // ip1
             // 
-            ip1.Location = new Point(125, 65);
+            ip1.Location = new Point(75, 65);
             ip1.Name = "ip1";
             ip1.Size = new Size(100, 23);
             ip1.TabIndex = 1;
@@ -92,7 +103,7 @@
             // 
             // ip2
             // 
-            ip2.Location = new Point(375, 65);
+            ip2.Location = new Point(265, 65);
             ip2.Name = "ip2";
             ip2.Size = new Size(100, 23);
             ip2.TabIndex = 2;
@@ -101,7 +112,7 @@
             // 
             // ip3
             // 
-            ip3.Location = new Point(625, 65);
+            ip3.Location = new Point(455, 65);
             ip3.Name = "ip3";
             ip3.Size = new Size(100, 23);
             ip3.TabIndex = 3;
@@ -114,29 +125,29 @@
             labelDestination1.Font = new Font("Segoe UI", 12F);
             labelDestination1.Location = new Point(10, 65);
             labelDestination1.Name = "labelDestination1";
-            labelDestination1.Size = new Size(105, 21);
+            labelDestination1.Size = new Size(60, 21);
             labelDestination1.TabIndex = 5;
-            labelDestination1.Text = "Destination 1:";
+            labelDestination1.Text = "Dest. 1:";
             // 
             // labelDestination2
             // 
             labelDestination2.AutoSize = true;
             labelDestination2.Font = new Font("Segoe UI", 12F);
-            labelDestination2.Location = new Point(260, 65);
+            labelDestination2.Location = new Point(200, 65);
             labelDestination2.Name = "labelDestination2";
-            labelDestination2.Size = new Size(105, 21);
+            labelDestination2.Size = new Size(60, 21);
             labelDestination2.TabIndex = 6;
-            labelDestination2.Text = "Destination 2:";
+            labelDestination2.Text = "Dest. 2:";
             // 
             // labelDestination3
             // 
             labelDestination3.AutoSize = true;
             labelDestination3.Font = new Font("Segoe UI", 12F);
-            labelDestination3.Location = new Point(510, 65);
+            labelDestination3.Location = new Point(390, 65);
             labelDestination3.Name = "labelDestination3";
-            labelDestination3.Size = new Size(105, 21);
+            labelDestination3.Size = new Size(60, 21);
             labelDestination3.TabIndex = 7;
-            labelDestination3.Text = "Destination 3:";
+            labelDestination3.Text = "Dest. 3:";
             // 
             // groupBox1
             // 
@@ -150,7 +161,7 @@
             groupBox1.FlatStyle = FlatStyle.Flat;
             groupBox1.Location = new Point(20, 20);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(860, 120);
+            groupBox1.Size = new Size(612, 120);
             groupBox1.TabIndex = 8;
             groupBox1.TabStop = false;
             // 
@@ -167,7 +178,7 @@
             groupBox2.FlatStyle = FlatStyle.Flat;
             groupBox2.Location = new Point(20, 150);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(860, 130);
+            groupBox2.Size = new Size(612, 130);
             groupBox2.TabIndex = 9;
             groupBox2.TabStop = false;
             // 
@@ -197,7 +208,7 @@
             // 
             labelMLName.AutoSize = true;
             labelMLName.Font = new Font("Segoe UI", 12F);
-            labelMLName.Location = new Point(165, 65);
+            labelMLName.Location = new Point(145, 65);
             labelMLName.Name = "labelMLName";
             labelMLName.Size = new Size(85, 21);
             labelMLName.TabIndex = 6;
@@ -207,7 +218,7 @@
             // 
             labelMLSsid.AutoSize = true;
             labelMLSsid.Font = new Font("Segoe UI", 12F);
-            labelMLSsid.Location = new Point(434, 65);
+            labelMLSsid.Location = new Point(375, 65);
             labelMLSsid.Name = "labelMLSsid";
             labelMLSsid.Size = new Size(89, 21);
             labelMLSsid.TabIndex = 7;
@@ -215,7 +226,7 @@
             // 
             // linkname1
             // 
-            linkname1.Location = new Point(279, 65);
+            linkname1.Location = new Point(245, 65);
             linkname1.Name = "linkname1";
             linkname1.Size = new Size(100, 23);
             linkname1.TabIndex = 2;
@@ -246,7 +257,7 @@
             // ssid1
             // 
             ssid1.Enabled = false;
-            ssid1.Location = new Point(529, 65);
+            ssid1.Location = new Point(475, 65);
             ssid1.Name = "ssid1";
             ssid1.Size = new Size(100, 23);
             ssid1.TabIndex = 3;
@@ -265,7 +276,7 @@
             groupBox3.FlatStyle = FlatStyle.Flat;
             groupBox3.Location = new Point(20, 290);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(860, 130);
+            groupBox3.Size = new Size(612, 130);
             groupBox3.TabIndex = 10;
             groupBox3.TabStop = false;
             // 
@@ -295,7 +306,7 @@
             // 
             labelBLName.AutoSize = true;
             labelBLName.Font = new Font("Segoe UI", 12F);
-            labelBLName.Location = new Point(165, 65);
+            labelBLName.Location = new Point(145, 65);
             labelBLName.Name = "labelBLName";
             labelBLName.Size = new Size(85, 21);
             labelBLName.TabIndex = 6;
@@ -305,7 +316,7 @@
             // 
             labelBLSsid.AutoSize = true;
             labelBLSsid.Font = new Font("Segoe UI", 12F);
-            labelBLSsid.Location = new Point(434, 65);
+            labelBLSsid.Location = new Point(375, 65);
             labelBLSsid.Name = "labelBLSsid";
             labelBLSsid.Size = new Size(89, 21);
             labelBLSsid.TabIndex = 7;
@@ -313,7 +324,7 @@
             // 
             // linkname2
             // 
-            linkname2.Location = new Point(279, 65);
+            linkname2.Location = new Point(245, 65);
             linkname2.Name = "linkname2";
             linkname2.Size = new Size(100, 23);
             linkname2.TabIndex = 2;
@@ -344,7 +355,7 @@
             // ssid2
             // 
             ssid2.Enabled = false;
-            ssid2.Location = new Point(529, 65);
+            ssid2.Location = new Point(475, 65);
             ssid2.Name = "ssid2";
             ssid2.Size = new Size(100, 23);
             ssid2.TabIndex = 3;
@@ -372,17 +383,19 @@
             // 
             // groupBox4
             // 
-            groupBox4.Controls.Add(radioModeFailback);
-            groupBox4.Controls.Add(radioModeMonitor);
-            groupBox4.Controls.Add(radioModeFailover);
-            groupBox4.Controls.Add(labelFrequency);
-            groupBox4.Controls.Add(labelMode);
-            groupBox4.Controls.Add(timeout);
-            groupBox4.Controls.Add(bigLabelTimeout);
+            groupBox4.Controls.Add(blockTime);
+            groupBox4.Controls.Add(maxTime);
+            groupBox4.Controls.Add(incrementTime);
+            groupBox4.Controls.Add(defaultTime);
+            groupBox4.Controls.Add(labelGlobalBlockTime);
+            groupBox4.Controls.Add(labelMaxTime);
+            groupBox4.Controls.Add(labelIncrementTime);
+            groupBox4.Controls.Add(labelDefaultTime);
+            groupBox4.Controls.Add(bigLabelClock);
             groupBox4.FlatStyle = FlatStyle.Flat;
             groupBox4.Location = new Point(20, 430);
             groupBox4.Name = "groupBox4";
-            groupBox4.Size = new Size(860, 110);
+            groupBox4.Size = new Size(612, 163);
             groupBox4.TabIndex = 13;
             groupBox4.TabStop = false;
             // 
@@ -390,7 +403,7 @@
             // 
             radioModeFailback.AutoSize = true;
             radioModeFailback.Checked = true;
-            radioModeFailback.Location = new Point(389, 85);
+            radioModeFailback.Location = new Point(10, 204);
             radioModeFailback.Name = "radioModeFailback";
             radioModeFailback.Size = new Size(68, 19);
             radioModeFailback.TabIndex = 17;
@@ -401,7 +414,7 @@
             // radioModeMonitor
             // 
             radioModeMonitor.AutoSize = true;
-            radioModeMonitor.Location = new Point(389, 47);
+            radioModeMonitor.Location = new Point(10, 166);
             radioModeMonitor.Name = "radioModeMonitor";
             radioModeMonitor.Size = new Size(68, 19);
             radioModeMonitor.TabIndex = 16;
@@ -411,7 +424,7 @@
             // radioModeFailover
             // 
             radioModeFailover.AutoSize = true;
-            radioModeFailover.Location = new Point(389, 66);
+            radioModeFailover.Location = new Point(10, 185);
             radioModeFailover.Name = "radioModeFailover";
             radioModeFailover.Size = new Size(66, 19);
             radioModeFailover.TabIndex = 15;
@@ -422,7 +435,7 @@
             // 
             labelFrequency.AutoSize = true;
             labelFrequency.Font = new Font("Segoe UI", 12F);
-            labelFrequency.Location = new Point(10, 65);
+            labelFrequency.Location = new Point(10, 60);
             labelFrequency.Name = "labelFrequency";
             labelFrequency.Size = new Size(152, 21);
             labelFrequency.TabIndex = 6;
@@ -432,7 +445,7 @@
             // 
             labelMode.AutoSize = true;
             labelMode.Font = new Font("Segoe UI", 12F);
-            labelMode.Location = new Point(330, 65);
+            labelMode.Location = new Point(10, 139);
             labelMode.Name = "labelMode";
             labelMode.Size = new Size(53, 21);
             labelMode.TabIndex = 14;
@@ -440,7 +453,7 @@
             // 
             // timeout
             // 
-            timeout.Location = new Point(180, 65);
+            timeout.Location = new Point(10, 85);
             timeout.Name = "timeout";
             timeout.Size = new Size(100, 23);
             timeout.TabIndex = 2;
@@ -458,11 +471,112 @@
             bigLabelTimeout.TabIndex = 0;
             bigLabelTimeout.Text = "Other";
             // 
+            // groupBox5
+            // 
+            groupBox5.Controls.Add(radioModeFailback);
+            groupBox5.Controls.Add(bigLabelTimeout);
+            groupBox5.Controls.Add(radioModeMonitor);
+            groupBox5.Controls.Add(labelFrequency);
+            groupBox5.Controls.Add(radioModeFailover);
+            groupBox5.Controls.Add(timeout);
+            groupBox5.Controls.Add(labelMode);
+            groupBox5.Location = new Point(655, 20);
+            groupBox5.Name = "groupBox5";
+            groupBox5.Size = new Size(200, 400);
+            groupBox5.TabIndex = 14;
+            groupBox5.TabStop = false;
+            // 
+            // bigLabelClock
+            // 
+            bigLabelClock.AutoSize = true;
+            bigLabelClock.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            bigLabelClock.ForeColor = SystemColors.ControlText;
+            bigLabelClock.Location = new Point(10, 19);
+            bigLabelClock.Name = "bigLabelClock";
+            bigLabelClock.Size = new Size(242, 32);
+            bigLabelClock.TabIndex = 1;
+            bigLabelClock.Text = "Failback time values";
+            // 
+            // labelDefaultTime
+            // 
+            labelDefaultTime.AutoSize = true;
+            labelDefaultTime.Font = new Font("Segoe UI", 12F);
+            labelDefaultTime.Location = new Point(10, 65);
+            labelDefaultTime.Name = "labelDefaultTime";
+            labelDefaultTime.Size = new Size(84, 21);
+            labelDefaultTime.TabIndex = 6;
+            labelDefaultTime.Text = "Default [s]:";
+            // 
+            // labelIncrementTime
+            // 
+            labelIncrementTime.AutoSize = true;
+            labelIncrementTime.Font = new Font("Segoe UI", 12F);
+            labelIncrementTime.Location = new Point(10, 110);
+            labelIncrementTime.Name = "labelIncrementTime";
+            labelIncrementTime.Size = new Size(104, 21);
+            labelIncrementTime.TabIndex = 7;
+            labelIncrementTime.Text = "Increment [s]:";
+            // 
+            // labelMaxTime
+            // 
+            labelMaxTime.AutoSize = true;
+            labelMaxTime.Font = new Font("Segoe UI", 12F);
+            labelMaxTime.ImageAlign = ContentAlignment.TopLeft;
+            labelMaxTime.Location = new Point(300, 65);
+            labelMaxTime.Name = "labelMaxTime";
+            labelMaxTime.Size = new Size(63, 21);
+            labelMaxTime.TabIndex = 8;
+            labelMaxTime.Text = "Max [s]:";
+            labelMaxTime.TextAlign = ContentAlignment.TopCenter;
+            // 
+            // labelGlobalBlockTime
+            // 
+            labelGlobalBlockTime.AutoSize = true;
+            labelGlobalBlockTime.Font = new Font("Segoe UI", 12F);
+            labelGlobalBlockTime.Location = new Point(300, 110);
+            labelGlobalBlockTime.Name = "labelGlobalBlockTime";
+            labelGlobalBlockTime.Size = new Size(71, 21);
+            labelGlobalBlockTime.TabIndex = 9;
+            labelGlobalBlockTime.Text = "Block [s]:";
+            // 
+            // defaultTime
+            // 
+            defaultTime.Location = new Point(130, 67);
+            defaultTime.Name = "defaultTime";
+            defaultTime.Size = new Size(100, 23);
+            defaultTime.TabIndex = 10;
+            defaultTime.TextAlign = HorizontalAlignment.Right;
+            // 
+            // incrementTime
+            // 
+            incrementTime.Location = new Point(130, 112);
+            incrementTime.Name = "incrementTime";
+            incrementTime.Size = new Size(100, 23);
+            incrementTime.TabIndex = 11;
+            incrementTime.TextAlign = HorizontalAlignment.Right;
+            // 
+            // maxTime
+            // 
+            maxTime.Location = new Point(390, 67);
+            maxTime.Name = "maxTime";
+            maxTime.Size = new Size(100, 23);
+            maxTime.TabIndex = 12;
+            maxTime.TextAlign = HorizontalAlignment.Right;
+            // 
+            // blockTime
+            // 
+            blockTime.Location = new Point(390, 112);
+            blockTime.Name = "blockTime";
+            blockTime.Size = new Size(100, 23);
+            blockTime.TabIndex = 13;
+            blockTime.TextAlign = HorizontalAlignment.Right;
+            // 
             // uc_config
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ControlDarkDark;
+            Controls.Add(groupBox5);
             Controls.Add(groupBox4);
             Controls.Add(buttonSave);
             Controls.Add(buttonTest);
@@ -480,6 +594,8 @@
             groupBox3.PerformLayout();
             groupBox4.ResumeLayout(false);
             groupBox4.PerformLayout();
+            groupBox5.ResumeLayout(false);
+            groupBox5.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -515,13 +631,21 @@
         private Button buttonSave;
         private GroupBox groupBox4;
         private Label labelFrequency;
-        private Label label2;
+        private Label labelIncrementTime;
         private TextBox timeout;
         private Label bigLabelTimeout;
-        private TextBox textBox2;
+        private TextBox incrementTime;
         private RadioButton radioModeFailback;
         private RadioButton radioModeMonitor;
         private RadioButton radioModeFailover;
         private Label labelMode;
+        private GroupBox groupBox5;
+        private Label bigLabelClock;
+        private Label labelGlobalBlockTime;
+        private Label labelMaxTime;
+        private Label labelDefaultTime;
+        private TextBox blockTime;
+        private TextBox maxTime;
+        private TextBox defaultTime;
     }
 }
