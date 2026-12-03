@@ -43,11 +43,19 @@ namespace FOFB_core
 
         private static void CreateContainers()
         {
-            int max_lines = 500;
+            int max_lines=0;
+            
+            anomalies_list anomalyList = anomalies_list.GetAnomalies();
+
+            foreach (var anomaly in anomalyList.Rules)
+            {
+                if (anomaly.Within > max_lines) max_lines = anomaly.Within;
+            }
+
             MLMonitorQ_delay = new ConcurrentCircularBuffer(max_lines);
             BLMonitorQ_delay = new ConcurrentCircularBuffer(max_lines);
-            MLMonitorQ_connection = new ConcurrentCircularBuffer(max_lines);
-            BLMonitorQ_connection = new ConcurrentCircularBuffer(max_lines);
+            MLMonitorQ_connection = new ConcurrentCircularBuffer(10);
+            BLMonitorQ_connection = new ConcurrentCircularBuffer(10);
         }
 
 
@@ -83,20 +91,23 @@ namespace FOFB_core
                     while ((line = reader.ReadLine()) != null) //reading new line
                     {
                         if (string.IsNullOrWhiteSpace(line)) continue;
-
                         char link = line[0];
+                        LogsHandler.Write(line, false, 'M');
                         if(link == 'U')
                         {
                             if(AppConfig.activeLink == 1)
                             {
                                 link = 'M';
+                                BLMonitorQ_delay.Add(AppConfig.currentConfig.Timeout);
+                                BLMonitorQ_connection.Add(0);
                             }
                             else if (AppConfig.activeLink == 2)
                             {
                                 link = 'B';
+                                MLMonitorQ_delay.Add(AppConfig.currentConfig.Timeout);
+                                MLMonitorQ_connection.Add(0);
                             }
                         }
-                        //LogsHandler.Write(link + line[1..]); //debug
                         // shattering line into pieces
                         string[] pieces = line.Split(',');
                         if (link == 'M')

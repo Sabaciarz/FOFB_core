@@ -13,10 +13,9 @@ namespace FOFB_core
 {
     public class AnomaliesHandler
     {
-        private readonly static string anomaliesFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "anomalies.json");
         private List<AnomalyRowModel> Anomalies { get; set; } = new List<AnomalyRowModel>();
-        private static int AnomaliesCount;
         private CancellationTokenSource cts;
+        private bool BackupUp = true;
 
 
         // Initializing
@@ -24,22 +23,26 @@ namespace FOFB_core
         {
             
             OverseerStop();
-            anomalies_list anomalyList = GetAnomalies();
+            anomalies_list anomalyList = anomalies_list.GetAnomalies();
             if (anomalyList == null)
             {
                 OverseerStop();
-                LogsHandler.Write("ERROR: OVERSEER - No anomalies to watch");
+                LogsHandler.Write("ERROR: OVERSEER - No netrules to watch");
                 return;
             }
             cts = new CancellationTokenSource();
 
-            LogsHandler.Write("OVERSEER - Anomaly overseer started");
+            LogsHandler.Write("OVERSEER - Netrule overseer started");
 
             // Each anomaly gets it's own task
             foreach (var anomaly in anomalyList.Rules)
             {
                 Task.Run(() => SingleAnomalyWatcher(anomaly, cts.Token));
-                LogsHandler.Write($"OVERSEER - Started watcher for anomaly {anomaly.Id}");
+                LogsHandler.Write($"OVERSEER - Started watcher for netrule {anomaly.Id}");
+            }
+            if (!(AppConfig.currentConfig.MlType == true && AppConfig.currentConfig.BlType == true)){
+                Task.Run(() => BackupWatcher(cts.Token));
+                LogsHandler.Write($"OVERSEER - Started backup link availability watcher");
             }
 
         }
@@ -53,9 +56,47 @@ namespace FOFB_core
                 cts.Dispose();
                 cts = null;
 
-                LogsHandler.Write("OVERSEER - Anomaly overseer terminated");
+                LogsHandler.Write("OVERSEER - Netrule overseer terminated");
             }
         }
+        private async Task BackupWatcher(CancellationToken token)
+        {
+            int timeout = AppConfig.currentConfig.Timeout;
+            while (!token.IsCancellationRequested)
+            {
+                try
+                {
+                    double score = Calculate(10, 2, 2);
+                    if (score == 0)
+                    {
+                        LogsHandler.Write("ERROR: OVERSEER - Backup link is down", true);
+                        BackupUp = false;
+                        if (AppConfig.activeLink == 2)
+                        {
+                            NetworkManager.SwitchNetwork(2);
+                        }
+                    }
+                    else
+                    {
+                        if (!BackupUp)
+                        {
+                            BackupUp = true;
+                            LogsHandler.Write("OVERSEER - Backup link is back online");
+                        }
+                    }
+                    
+
+                }
+                catch
+                {
+                }
+
+
+                // Waiting for new ping response
+                await Task.Delay(timeout, token);
+            }
+        }
+
         private async Task SingleAnomalyWatcher(AnomalyRowModel anomaly, CancellationToken token)
         {
             int timeout = AppConfig.currentConfig.Timeout;
@@ -76,7 +117,7 @@ namespace FOFB_core
                     double score = Calculate(anomaly.Within, anomaly.Type);
                     // 21372137 is a flag that not enough data has been gathered (packets received < within)
                     bool anomalyDetected = false;
-                    if (score == 21372137)
+                    if (score == 12864705)
                     {
                         continue;
                     }
@@ -93,20 +134,40 @@ namespace FOFB_core
                         if (tempBlock == 0)
                         {
                             // Anomaly detected
-                            LogsHandler.Write($"OVERSEER - Anomaly found on main link - ID{anomaly.Id}");
-                            tempBlock += anomaly.Within * 2;
-                            if (!AppConfig.currentConfig.Failover)
+                            LogsHandler.Write($"OVERSEER - Netrule violation found on main link - ID{anomaly.Id}");
+
+                            if (BackupUp)
                             {
-                                await Task.Delay(timeout, token);
-                                continue;
+                                tempBlock += anomaly.Within * 2;
+                                if (timeout > 0 && tempBlock > 0)
+                                {
+                                    int incrementInCycles = (int)((AppConfig.currentConfig.ClockIncrementTime * 1000.0) / timeout);
+                                    if (tempBlock >= incrementInCycles && tempBlock > 10)
+                                    {
+                                        tempBlock = incrementInCycles - 10;
+                                    }
+                                }
+
+
+
+                                if (!AppConfig.currentConfig.Failover)
+                                {
+                                    await Task.Delay(timeout, token);
+                                    continue;
+                                }
+                                if (AppConfig.activeLink == 1)
+                                {
+                                    NetworkManager.SwitchNetwork(2);
+                                }
+                                if (AppConfig.currentConfig.Failback == true)
+                                {
+                                    Clock.ClockAdd();
+                                }
                             }
-                            if (AppConfig.activeLink == 1)
+                            else
                             {
-                                NetworkManager.SwitchNetwork(2);
-                            }
-                            if (AppConfig.currentConfig.Failback == true)
-                            {
-                                Clock.ClockAdd();
+                                LogsHandler.Write($"ERROR: OVERSEER - Cannot react to netrule violation ID{anomaly.Id} due to backup link being offline");
+
                             }
 
 
@@ -126,27 +187,7 @@ namespace FOFB_core
             }
         }
 
-        // Downloading list of anomalies set by user
-        private anomalies_list GetAnomalies()
-        {
-            anomalies_list anomalies = null;
-            if (File.Exists(anomaliesFilePath))
-            {
-                try
-                {
-                    string jsonString = File.ReadAllText(anomaliesFilePath);
-                    anomalies = JsonSerializer.Deserialize<anomalies_list>(jsonString) ?? new anomalies_list();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error reading anomalies file: {ex.Message}", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    LogsHandler.Write($"ERROR: ANOMALIES HANDLER - Error reading anomalies file");
-                    NetworkManager.Stop();
-                }
-            }
-            AnomaliesCount = anomalies.Rules.Count;
-            return anomalies;
-        }
+
 
         private double Calculate(int no_values, int type, int link = 1)
         {
@@ -176,21 +217,23 @@ namespace FOFB_core
 
             // Downloading X latest values
             double[] values = buffer.GetLatestX(no_values);
-
-            // Enough data flag
+            int validValues = no_values;
+            // Not enough data flag
             if (values.Length < no_values)
             {
-                return 21372137;
+                return 12864705;
             }
 
             // Average
             double sum = 0;
             for (int i = 0; i < values.Length; i++)
             {
-                sum += values[i];
+                if (type == 1 && values[i] == AppConfig.currentConfig.Timeout) validValues--;
+                else sum += values[i];
             }
-
-            double score = sum / no_values;
+            double score = 12864705;
+            if (validValues >= 0.5*no_values) score = sum / validValues;
+ 
             if (type == 1)
             {
                 return score;

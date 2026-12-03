@@ -11,8 +11,8 @@ namespace FOFB_core
     {
         private readonly double[] _buffer;
         private readonly int _capacity;
-        private int _head = 0; // Wskazuje na miejsce kolejnego zapisu
-        private int _count = 0; // Aktualna liczba elementów w buforze
+        private int _head = 0; // where to assign new data entry
+        private int _count = 0; // how many elements in buffor atm
         private readonly object _lock = new object();
 
         public ConcurrentCircularBuffer(int capacity)
@@ -21,7 +21,7 @@ namespace FOFB_core
             _buffer = new double[capacity];
         }
 
-        // 1. Dodawanie na bieżąco (jeśli pełny, najstarszy jest automatycznie nadpisywany)
+        // Adding new data - if full, oldest data gets reassigned
         public void Add(double value)
         {
             lock (_lock)
@@ -36,7 +36,7 @@ namespace FOFB_core
             }
         }
 
-        // 2. Wykresy potrzebują najnowszej wartości (odczyt bez usuwania)
+        // Newest entry
         public bool TryGetLatest(out double latestValue)
         {
             lock (_lock)
@@ -53,7 +53,7 @@ namespace FOFB_core
             }
         }
 
-        // 3. Funkcja calculate potrzebuje X najnowszych wartości jako tablicę (migawkę)
+        // X newest entries for observers
         public double[] GetLatestX(int x)
         {
             lock (_lock)
@@ -61,7 +61,6 @@ namespace FOFB_core
                 if (x > _count) return Array.Empty<double>();
 
                 double[] result = new double[x];
-                // Pobieramy elementy od najstarszego z żądanych do najnowszego
                 for (int i = 0; i < x; i++)
                 {
                     int index = (_head - x + i + _capacity) % _capacity;
@@ -75,6 +74,17 @@ namespace FOFB_core
         {
             get { lock (_lock) return _count; }
         }
+
+        public void Clear()
+        {
+            lock (_lock)
+            {
+                _head = 0;
+                _count = 0;
+            }
+        }
+
+
     }
 
 }

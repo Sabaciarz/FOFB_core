@@ -13,7 +13,7 @@ namespace FOFB_core
         private uc_anomalies pageAnomalies = new uc_anomalies();
         private uc_logs pageLogs = new uc_logs();
         private uc_graphs pageGraphs = new uc_graphs();
-        private uc_settings pageSettings = new uc_settings();
+        //private uc_settings pageSettings = new uc_settings();
 
 
         private Color inactiveColor = Color.FromArgb(42, 42, 42);
@@ -36,7 +36,7 @@ namespace FOFB_core
                 string iconFolder = Path.Combine(appFolder, "icons");
                 buttonNavAnomalies.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonAnomalies.png"));
                 buttonNavConfig.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonConfig.png"));
-                buttonNavSettings.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonSettings.png"));
+                //buttonNavSettings.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonSettings.png"));
                 buttonNavGraphs.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonGraphs.png"));
                 buttonNavLogs.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonLogs.png"));
                 buttonNavMain.BackgroundImage = Image.FromFile(Path.Combine(iconFolder, "buttonMain.png"));
@@ -69,11 +69,11 @@ namespace FOFB_core
                 ShowPage(pageGraphs, buttonNavGraphs);
                 labelCurrentPage.Text = "Graphs";
             };
-            buttonNavSettings.Click += (s, ev) =>
+            /*buttonNavSettings.Click += (s, ev) =>
             {
                 ShowPage(pageSettings, buttonNavSettings);
                 labelCurrentPage.Text = "Settings";
-            };
+            };*/
             buttonNavMain.Click += (s, ev) =>
             {
                 MainPage(s, ev);
@@ -81,6 +81,7 @@ namespace FOFB_core
             };
 
 
+            LogsHandler.Write("App started");
 
             // Loading first page
             this.Load += MainPage;
@@ -187,7 +188,7 @@ namespace FOFB_core
 
             // Resetting colors
             buttonNavLogs.BackColor = inactiveColor;
-            buttonNavSettings.BackColor = inactiveColor;
+            //buttonNavSettings.BackColor = inactiveColor;
             buttonNavMain.BackColor = inactiveColor;
             buttonNavGraphs.BackColor = inactiveColor;
 
@@ -213,6 +214,7 @@ namespace FOFB_core
 
         private void ButtonMain_Click(object sender, EventArgs e)
         {
+            freshStart = false;
             if (NetworkManager.State.running == false)
             {
                 buttonMain.BackColor = Color.Orange;
@@ -268,20 +270,12 @@ namespace FOFB_core
             NetworkManager.SwitchNetwork(2);
             if (!AppConfig.currentConfig.Failback)
             {
-                Clock.ClockStart();
+                Clock.ClockAdd();
             }
             buttonSwitchMain.Enabled = true;
             buttonSwitchBackup.Enabled = false;
             freshStart = false;
-
-
         }
-
-
-
-
-
-
 
 
         private void InitializeComponent()
@@ -290,7 +284,7 @@ namespace FOFB_core
             buttonNavAnomalies = new Button();
             buttonNavGraphs = new Button();
             buttonNavLogs = new Button();
-            buttonNavSettings = new Button();
+            //buttonNavSettings = new Button();
             buttonNavConfig = new Button();
             buttonNavMain = new Button();
             panelMain = new Panel();
@@ -314,7 +308,7 @@ namespace FOFB_core
             panelNavigation.Controls.Add(buttonNavAnomalies);
             panelNavigation.Controls.Add(buttonNavGraphs);
             panelNavigation.Controls.Add(buttonNavLogs);
-            panelNavigation.Controls.Add(buttonNavSettings);
+            //panelNavigation.Controls.Add(buttonNavSettings);
             panelNavigation.Controls.Add(buttonNavConfig);
             panelNavigation.Controls.Add(buttonNavMain);
             panelNavigation.Location = new Point(0, 25);
@@ -348,11 +342,13 @@ namespace FOFB_core
             // 
             // buttonNavSettings
             // 
+            /*
             buttonNavSettings.Location = new Point(0, 500);
             buttonNavSettings.Name = "buttonNavSettings";
             buttonNavSettings.Size = new Size(100, 100);
             buttonNavSettings.TabIndex = 5;
             buttonNavSettings.UseVisualStyleBackColor = true;
+            */
             // 
             // buttonNavConfig
             // 
@@ -510,7 +506,7 @@ namespace FOFB_core
         private Panel panelNavigation;
         private Panel panelMain;
         private Button buttonNavMain;
-        private Button buttonNavSettings;
+        //private Button buttonNavSettings;
         private Button buttonNavLogs;
         private Button buttonNavGraphs;
         private Button buttonNavAnomalies;

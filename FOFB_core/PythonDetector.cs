@@ -44,11 +44,10 @@ namespace FOFB_core
             // 2. Szukamy przez systemowe 'where', ale IGNORUJEMY fałszywe skróty z WindowsApps
             try
             {
-                bool isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-                string commandTool = isWindows ? @"C:\Windows\System32\where.exe" : "/usr/bin/which";
-                string argument = isWindows ? "python.exe" : "python3";
+                string commandTool = @"C:\Windows\System32\where.exe";
+                string argument = "python.exe";
 
-                if (File.Exists(commandTool) || !isWindows)
+                if (File.Exists(commandTool))
                 {
                     using (var process = new System.Diagnostics.Process())
                     {
@@ -111,14 +110,14 @@ namespace FOFB_core
                     }
                     else
                     {
-                        LogsHandler.Write($"PYTHON DETECTOR - Failed to install 'pythonping': {error}");
+                        LogsHandler.Write($"ERROR001: PYTHON DETECTOR - Failed to install 'pythonping': {error}");
                         return false;
                     }
                 }
             }
             catch (Exception ex)
             {
-                LogsHandler.Write($"PYTHON DETECTOR - Error running pip: {ex.Message}");
+                LogsHandler.Write($"ERROR002: PYTHON DETECTOR - Error running pip: {ex.Message}");
                 return false;
             }
         }

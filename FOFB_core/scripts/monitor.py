@@ -4,7 +4,7 @@ import socket
 from concurrent.futures import ThreadPoolExecutor
 from pythonping import ping
 
-#py monitor.py -d1 8.8.8.8 -d2 1.1.1.1 -d3 9.9.9.9 -s 192.168.1.12 -t 200 -l T
+#py monitor.py -m Monitor -d1 8.8.8.8 -d2 1.1.1.1 -d3 9.9.9.9 -s 192.168.1.12 -t 200 -l 1
 
 
 HOST = "127.0.0.1"
@@ -37,7 +37,6 @@ def main():
         linkcode = 'U'
     timeout = args.timeout #in ms
     id = 0
-    connection_lost = 0
     def ping_single_host(dest):
         try:
             if args.source:
@@ -50,17 +49,22 @@ def main():
             pass
         return None
 
+    failcount = 0
     with ThreadPoolExecutor(max_workers=3) as executor:
         while True:
             try:
                 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                    failcount = 0
                     if (mode == "Monitor"):
                         s.settimeout(3)
                         s.connect((HOST, PORT))
                     while True:
+                        loop_start = time.perf_counter()
                         # Simultaneous pinging
                         futures = [executor.submit(ping_single_host, dest) for dest in destinations]
                         results = [f.result() for f in futures]
+
+
                         success_delays = [r for r in results if r is not None]
 
                         # Ping responses analysis
@@ -70,24 +74,26 @@ def main():
                         else:
                             # No responses
                             connection = 0
-                            if mode == "Check":
-                                connection_lost += 1
                             round_delay = timeout
 
                         if mode == "Check":
-                            if id >= 9:
-                                if connection_lost == id:
-                                    print("No internet connection.")
-                                    return
-                                else:
-                                    return
+                            if id <= 9:
+                                if connection == 1:
+                                   return
+                            else:
+                                print("No internet connection.")
+                                return
 
                         elif mode == "Monitor":
                             message = f"{linkcode}{id},{round_delay},{connection}\n"
                             s.sendall(message.encode("utf-8"))
                         id+=1
                             # time between pings
-                        time.sleep((timeout-round_delay)/1000)
+                        elapsed = time.perf_counter() - loop_start
+                        sleep_time = max(0.0, timeout/1000 - elapsed)
+                        if sleep_time > 0:
+                            time.sleep(sleep_time)
+
 
             except KeyboardInterrupt:
                 print("\nProgram stopped by user.")
@@ -95,6 +101,9 @@ def main():
             except (socket.timeout, socket.error, Exception) as e:
                 print("\nConnection with port lost - reconnecting")
                 time.sleep(timeout/1000*3)
+                failcount += 1
+                if failcount == 3:
+                    return
 
 
 if __name__ == "__main__":

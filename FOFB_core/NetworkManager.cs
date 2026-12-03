@@ -16,14 +16,15 @@ namespace FOFB_core
         public static class State
         {
             public static bool running = false;
+            public static bool initiallizing = false;
         }
 
 
 
         public static void Start()
         {
-            LogsHandler.Write("MAIN PAGE - App started");
-            State.running = true;
+            State.initiallizing = true;
+            LogsHandler.Write("NETWORK MANAGER - Started");
             SwitchNetwork(1);
             SocketServer.Start();
             Supervisor.Start();
@@ -33,11 +34,10 @@ namespace FOFB_core
             }
             else
             {
-                if (AppConfig.currentConfig.Failover)
-                {
-                    Handler.OverseerStart();
-                }
+                Handler.OverseerStart();
+                State.running = true;
             }
+            State.initiallizing = false;
         }
 
         public static void Stop()
@@ -46,7 +46,7 @@ namespace FOFB_core
             Handler.OverseerStop();
             Supervisor.Stop();
             SocketServer.Stop();
-            LogsHandler.Write("MAIN PAGE - App Terminated");
+            LogsHandler.Write("NETWORK MANAGER - Terminated");
             State.running = false;
         }
         
@@ -96,6 +96,8 @@ namespace FOFB_core
                 FileName = AppConfig.pythonInterpreter,
                 Arguments = args,
                 UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
                 CreateNoWindow = true
             };
 
@@ -104,20 +106,34 @@ namespace FOFB_core
             {
                 if (waitForExit) process.WaitForExit();
 
-                if (desiredLink == 2)
+                string output = process.StandardOutput.ReadToEnd();
+                string errors = process.StandardError.ReadToEnd();
+                if (!string.IsNullOrWhiteSpace(errors) || output.Trim() != "SUCCESS")
                 {
-                    LogsHandler.Write("NETWORK MANAGER - Switched to backup link");
-                    AppConfig.activeLink = 2;
+                    LogsHandler.Write("ERROR101: NETWORK MANAGER - cannot switch networks", true);
+                    if(State.initiallizing || State.running)
+                    {
+                        Stop();
+                    }
                 }
                 else
                 {
-                    LogsHandler.Write("NETWORK MANAGER - Switched to main link");
-                    AppConfig.activeLink = 1;
+                    if (desiredLink == 2)
+                    {
+                        LogsHandler.Write("NETWORK MANAGER - Switched to backup link", true);
+                        AppConfig.activeLink = 2;
+                    }
+                    else
+                    {
+                        LogsHandler.Write("NETWORK MANAGER - Switched to main link", true);
+                        AppConfig.activeLink = 1;
+                    }
                 }
+                
             }
             else
             {
-                LogsHandler.Write("ERROR: NETWORK MANAGER - cannot switch networks");
+                LogsHandler.Write("ERROR102: NETWORK MANAGER - cannot switch networks", true);
             }
 
 

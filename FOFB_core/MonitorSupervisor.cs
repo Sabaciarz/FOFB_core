@@ -15,10 +15,11 @@ namespace FOFB_core
     {
         private Process MLMonitor, BLMonitor, UMonitor;
         private  AppConfig config = AppConfig.currentConfig;
-        public  bool State = false; // is supervisor running?
+        public bool State = false; // is supervisor running?
         private bool MLMonitorState, BLMonitorState, UMonitorState = false; // are monitors suppose to be running?
         private static System.Windows.Forms.Timer supervisorTimer;
         public static string lastMIDchecked, lastBIDchecked = "s";
+        private bool timerState;
 
 
 
@@ -39,6 +40,8 @@ namespace FOFB_core
                     supervisorTimer.Interval = AppConfig.currentConfig.Timeout * 10;
                     supervisorTimer.Tick += SupervisorTimer_Tick; // Action on tick
                     supervisorTimer.Start();
+                    timerState = true;
+
                 }
                 else
                 {
@@ -64,9 +67,10 @@ namespace FOFB_core
                         NetworkManager.SwitchNetwork(1, true);
                         UMonitorState = true;
                         UMonitor = StartMonitor(0);
-                        supervisorTimer.Interval = AppConfig.currentConfig.Timeout * 30;
+                        supervisorTimer.Interval = AppConfig.currentConfig.Timeout * 10;
                         supervisorTimer.Tick += SupervisorTimer_Tick; // Action on tick
                         supervisorTimer.Start();
+                        
                     }
                     else
                     {
@@ -88,7 +92,10 @@ namespace FOFB_core
         {
             KillMonitors();
             State = false;
-            supervisorTimer.Stop();
+            if (timerState)
+            {
+                supervisorTimer.Stop();
+            }
         }
 
         private void SupervisorTimer_Tick(object sender, EventArgs e)
@@ -119,9 +126,6 @@ namespace FOFB_core
                 lastMIDchecked = SocketServer.lastMID;
                 lastBIDchecked = SocketServer.lastBID;
             }
-
-
-
         }
 
         private string GetIp(string ifname)
@@ -151,13 +155,13 @@ namespace FOFB_core
 
                     if (!string.IsNullOrEmpty(errors))
                     {
-                        LogsHandler.Write($"ERROR: MONITOR SUPERVIRSOR - ip fetcher crashed: {errors}");
+                        LogsHandler.Write($"ERROR: MONITOR SUPERVIRSOR - IP fetcher crashed: {errors}");
                     }
                     else
                     {
                         if (string.IsNullOrEmpty(output))
                         {
-                            LogsHandler.Write($"ERROR: MONITOR SUPERVISOR - cannot find ip tied interface {ifname}");
+                            LogsHandler.Write($"ERROR: MONITOR SUPERVISOR - cannot find IP tied to interface {ifname}");
                             ip = "ERROR";
                         }
                         else

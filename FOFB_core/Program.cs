@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Principal;
+using System.Text.Json;
 using System.Windows.Forms;
 
 namespace FOFB_core
@@ -11,6 +12,7 @@ namespace FOFB_core
         /// <summary>
         ///  The main entry point for the application.
         /// </summary>
+        /// 
         [STAThread]
         static void Main()
         {
@@ -47,7 +49,27 @@ namespace FOFB_core
                 MessageBox.Show("Couldn't find Python Interpreter. Exiting.", "Python interpreter required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 Environment.Exit(0);
             }
-            DisableWCM();
+            if (IsRunAsAdmin())
+            {
+                DisableWCM();
+            }
+            // Create default anomalies configuration if missing
+            string anomaliesFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "anomalies.json");
+
+            if (!File.Exists(anomaliesFilePath))
+            {
+                var config = new anomalies_list();
+                config.Rules.Add(new AnomalyRowModel
+                {
+                    Id = 1,
+                    Type = 1,
+                    Value = 100,
+                    Within = 20
+                });
+
+                File.WriteAllText(anomaliesFilePath,
+                    JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
+            }
             Application.Run(new FOFB());
         }
         private static bool IsRunAsAdmin()

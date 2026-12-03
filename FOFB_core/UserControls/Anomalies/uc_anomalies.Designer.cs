@@ -109,7 +109,7 @@
             labelWithin.Name = "labelWithin";
             labelWithin.Size = new Size(199, 21);
             labelWithin.TabIndex = 18;
-            labelWithin.Text = "Within [number of packets]";
+            labelWithin.Text = "Within [number of cycles]";
             // 
             // labelValue
             // 

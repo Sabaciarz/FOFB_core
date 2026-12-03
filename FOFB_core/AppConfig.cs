@@ -33,7 +33,7 @@ namespace FOFB_core
         public bool MlType { get; set; } = false; // false = cable, true = wifi
 
         [JsonPropertyName("ml_name")]
-        public string MlName { get; set; } = "Wi-Fi";
+        public string MlName { get; set; } = "";
 
         [JsonPropertyName("ml_ssid")]
         public string MlSsid { get; set; } = "";
@@ -48,13 +48,25 @@ namespace FOFB_core
         public string BlSsid { get; set; } = "";
 
         [JsonPropertyName("timeout")]
-        public int Timeout { get; set; } = 200;
+        public int Timeout { get; set; } = 200; // in miliseconds
 
         [JsonPropertyName("failover")]
         public bool Failover { get; set; } = true; // false = deactivated, true = activated
 
         [JsonPropertyName("failback")]
         public bool Failback { get; set; } = true; // false = deactivated, true = activated
+
+        [JsonPropertyName("clock_start_time")]
+        public int ClockStartTime { get; set; } = 300; // in seconds
+
+        [JsonPropertyName("clock_increment_time")]
+        public int ClockIncrementTime { get; set; } = 120; // in seconds
+
+        [JsonPropertyName("clock_block_time")]
+        public int ClockGlobalBlockTime { get; set; } = 75; // in seconds
+
+        [JsonPropertyName("clock_max_time")]    
+        public int ClockMaxTime { get; set; } = 1800; // in seconds
 
 
         public static void LoadConfig()
